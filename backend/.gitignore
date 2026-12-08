@@ -1,0 +1,16 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Uploaded student photographs
+uploads/
+
+# Face embeddings / biometric data
+face_data/
+
+# Generated database files
+*.db
