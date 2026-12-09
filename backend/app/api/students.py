@@ -31,6 +31,20 @@ from app.services.face_recognition import (
 from app.schemas.student_schema import (
     StudentRegistrationResponse
 )
+
+from fastapi.responses import FileResponse
+
+from app.models.student import Student
+
+from app.repositories.student_repository import (
+    get_students,
+    count_students
+)
+
+from app.schemas.student_schema import (
+    StudentListResponse
+)
+
 import logging
 
 logger = logging.getLogger(__name__)
@@ -253,3 +267,123 @@ async def register_student(
         "message": "Student registered successfully",
         "student": student
     }
+
+
+# GET all registered students
+
+@router.get(
+    "",
+    response_model=StudentListResponse
+)
+def list_students(
+
+    search: str | None = None,
+
+    department: str | None = None,
+
+    division: str | None = None,
+
+    skip: int = 0,
+
+    limit: int = 100,
+
+    db: Session = Depends(get_db)
+
+):
+
+    if skip < 0:
+        raise HTTPException(
+            status_code=422,
+            detail="Skip cannot be negative"
+        )
+
+    if limit < 1 or limit > 100:
+        raise HTTPException(
+            status_code=422,
+            detail="Limit must be between 1 and 100"
+        )
+
+    students = get_students(
+        db=db,
+        search=search,
+        department=department,
+        division=division,
+        skip=skip,
+        limit=limit
+    )
+
+    total = count_students(db)
+
+    return {
+        "total": total,
+
+        "students": [
+            {
+                "id": student.id,
+                "full_name": student.full_name,
+                "roll_number": student.roll_number,
+                "email": student.email,
+                "department": student.department,
+                "academic_year": student.academic_year,
+                "division": student.division,
+                "is_active": student.is_active,
+                "created_at": student.created_at,
+                "photo_url": (
+                    f"/api/students/{student.id}/photo"
+                )
+            }
+            for student in students
+        ]
+    }
+
+
+# GET individual student photograph
+
+@router.get("/{student_id}/photo")
+def get_student_photo(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+
+    student = db.query(Student).filter(
+        Student.id == student_id,
+        Student.is_active == True
+    ).first()
+
+    if not student:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    app_directory = Path(__file__).resolve().parents[1]
+
+    photo_path = (
+        app_directory / student.photo_path
+    ).resolve()
+
+    # Prevent paths outside the upload directory
+    upload_directory = (
+        app_directory / "uploads" / "student_photos"
+    ).resolve()
+
+    if not photo_path.is_relative_to(upload_directory):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid photograph path"
+        )
+
+    if not photo_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Student photograph not found"
+        )
+
+    return FileResponse(
+        path=photo_path,
+        media_type=(
+            "image/png"
+            if photo_path.suffix.lower() == ".png"
+            else "image/jpeg"
+        )
+    )
