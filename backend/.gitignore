@@ -14,3 +14,4 @@ face_data/
 
 # Generated database files
 *.db
+.venv
