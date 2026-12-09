@@ -37,3 +37,13 @@ def check_database_connection():
         connection.execute(text("SELECT 1"))
 
     return True
+
+def get_db():
+
+    db = SessionLocal()
+
+    try:
+        yield db
+
+    finally:
+        db.close()

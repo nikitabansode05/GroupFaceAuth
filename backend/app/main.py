@@ -1,13 +1,25 @@
+from contextlib import asynccontextmanager
 
+from app.database import Base, engine
+from app.models.student import Student
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from fastapi import HTTPException
 from app.database import check_database_connection
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    # Create database tables
+    Base.metadata.create_all(bind=engine)
+
+    yield
+    
 app = FastAPI(
     title="GroupFace API",
     description="Group Face Authentication and Attendance System",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # Allow requests from the React development server
@@ -35,8 +47,11 @@ def health_check():
     }
 
 
+from fastapi import HTTPException
+
 @app.get("/health/db")
 def database_health_check():
+
     try:
         check_database_connection()
 
@@ -45,8 +60,8 @@ def database_health_check():
             "database": "PostgreSQL"
         }
 
-    except Exception as exception:
-        return {
-            "status": "disconnected",
-            "error": str(exception)
-        }
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection failed"
+        )

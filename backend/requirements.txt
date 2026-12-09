@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn[standard]
 python-multipart
@@ -6,3 +5,4 @@ sqlalchemy
 psycopg[binary]
 pydantic-settings
 python-dotenv
+#pip install opencv-python numpy python-multipart email-validator
