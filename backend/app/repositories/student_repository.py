@@ -118,8 +118,35 @@ def get_students(
 
 
 # Count active registered students
-def count_students(db: Session):
+def count_students(
+    db: Session,
+    search: str | None = None,
+    department: str | None = None,
+    division: str | None = None
+):
 
-    return db.query(Student).filter(
+    query = db.query(Student).filter(
         Student.is_active == True
-    ).count()
+    )
+
+    if search:
+        search_term = f"%{search.strip()}%"
+
+        query = query.filter(
+            or_(
+                Student.full_name.ilike(search_term),
+                Student.roll_number.ilike(search_term)
+            )
+        )
+
+    if department:
+        query = query.filter(
+            Student.department == department
+        )
+
+    if division:
+        query = query.filter(
+            Student.division == division
+        )
+
+    return query.count()

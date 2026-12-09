@@ -312,7 +312,11 @@ def list_students(
         limit=limit
     )
 
-    total = count_students(db)
+    total = count_students(
+    db,
+    search=search,
+    department=department,
+    division=division)
 
     return {
         "total": total,
