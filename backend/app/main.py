@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
 from app.database import check_database_connection
+from app.api.students import router as students_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -21,6 +22,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+app.include_router(students_router)
 
 # Allow requests from the React development server
 app.add_middleware(
@@ -65,3 +68,6 @@ def database_health_check():
             status_code=503,
             detail="Database connection failed"
         )
+        
+        
+#pip install opencv-python numpy python-multipart email-validator

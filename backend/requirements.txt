@@ -1,8 +1,9 @@
 fastapi
 uvicorn[standard]
-python-multipart
 sqlalchemy
-psycopg[binary]
-pydantic-settings
+psycopg2-binary
 python-dotenv
-#pip install opencv-python numpy python-multipart email-validator
+python-multipart
+pydantic[email]
+opencv-python
+numpy
